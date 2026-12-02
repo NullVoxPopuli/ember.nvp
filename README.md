@@ -291,7 +291,7 @@ Choose one tool with `--icons.tool`:
   `import Check from "~icons/lucide/check"` gives an icon from an [Iconify](https://icones.js.org/) set.
   Add the set to the dev dependencies first, for example `@iconify-json/lucide`.
 
-### 📁 Route folders (optional, apps only)
+### 📁 NVP Layout (optional, apps only)
 
 Each route is a folder in `app/routes/`, with the files of that route together:
 

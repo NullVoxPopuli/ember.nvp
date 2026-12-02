@@ -31,14 +31,14 @@ const NOT_YET_SUPPORTED: Record<ProjectType, Set<string>> = {
   app: new Set(["publint", "are-the-types-wrong", "expect-type"]),
   // libraries have no Application to wire inspector support into, or to render on a server
   // css, icons: libraries build with tsdown, and the layers only know Vite
-  // route-folders: only apps have routes
-  library: new Set(["inspector-support", "ssr", "css", "icons", "route-folders"]),
+  // nvp-layout: only apps have routes
+  library: new Set(["inspector-support", "ssr", "css", "icons", "nvp-layout"]),
   // publish checks: extensions aren't published (to npm)
   // ssr: an extension's pages are files in the browser, with no server
-  extension: new Set(["publint", "are-the-types-wrong", "expect-type", "ssr", "route-folders"]),
+  extension: new Set(["publint", "are-the-types-wrong", "expect-type", "ssr", "nvp-layout"]),
   // same toolchain as libraries: no Application either
-  "custom-element": new Set(["inspector-support", "ssr", "css", "icons", "route-folders"]),
-  widget: new Set(["inspector-support", "ssr", "css", "icons", "route-folders"]),
+  "custom-element": new Set(["inspector-support", "ssr", "css", "icons", "nvp-layout"]),
+  widget: new Set(["inspector-support", "ssr", "css", "icons", "nvp-layout"]),
 };
 
 const TYPE_FOR_BASE: Record<(typeof bases)[number], ProjectType> = {

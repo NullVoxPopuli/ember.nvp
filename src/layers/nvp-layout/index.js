@@ -141,7 +141,7 @@ async function moveClassicFiles(project) {
  * @type {import('#types').Layer}
  */
 export default {
-  label: "Route folders",
+  label: "NVP Layout",
   hint: "one folder per route: +route, +template, +controller",
 
   async run(project) {

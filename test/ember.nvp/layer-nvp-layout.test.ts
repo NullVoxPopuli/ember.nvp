@@ -8,16 +8,16 @@ import { join } from "node:path";
 import { Project } from "ember.nvp";
 
 /**
- * Generates apps with the route-folders layer, adds an index route in its folder,
+ * Generates apps with the nvp-layout layer, adds an index route in its folder,
  * then prerenders the app, so the page shows what the route folders resolved to.
  */
 
-const routeFolders = layers.find((layer) => layer.name === "route-folders")!;
+const nvpLayout = layers.find((layer) => layer.name === "nvp-layout")!;
 
 describe.each([
-  { layerNames: ["route-folders", "ssr"], ext: "js" },
-  { layerNames: ["route-folders", "ssr", "typescript"], ext: "ts" },
-])("route-folders layer, app with $layerNames", ({ layerNames, ext }) => {
+  { layerNames: ["nvp-layout", "ssr"], ext: "js" },
+  { layerNames: ["nvp-layout", "ssr", "typescript"], ext: "ts" },
+])("nvp-layout layer, app with $layerNames", ({ layerNames, ext }) => {
   let project: Project;
 
   beforeAll(async () => {
@@ -79,7 +79,7 @@ import Greeting from "./greeting.gts";
   });
 
   it("is setup", async () => {
-    expect(await routeFolders.isSetup(project, true)).toEqual({ isSetup: true, reasons: [] });
+    expect(await nvpLayout.isSetup(project, true)).toEqual({ isSetup: true, reasons: [] });
   });
 
   it("moves the application template into its route folder", () => {
@@ -161,7 +161,7 @@ import Greeting from "./greeting.gts";
   it("leaves the project alone when it runs again", async () => {
     let before = await project.read(`app/app.${ext}`);
 
-    await routeFolders.run(project, {});
+    await nvpLayout.run(project, {});
 
     expect(await project.read(`app/app.${ext}`)).toBe(before);
   });
@@ -177,7 +177,7 @@ import Greeting from "./greeting.gts";
   });
 });
 
-describe("route-folders layer, existing classic app", () => {
+describe("nvp-layout layer, existing classic app", () => {
   let project: Project;
 
   beforeAll(async () => {
@@ -216,10 +216,10 @@ export default class AboutController extends Controller {}
 
     project = new Project(classic.directory, {
       ...classic.desires,
-      layers: [routeFolders],
+      layers: [nvpLayout],
     });
 
-    await routeFolders.run(project, {});
+    await nvpLayout.run(project, {});
   });
 
   afterAll(async () => {
@@ -269,17 +269,17 @@ export default class AboutController extends Controller {}
   });
 
   it("is setup", async () => {
-    expect(await routeFolders.isSetup(project, true)).toEqual({ isSetup: true, reasons: [] });
+    expect(await nvpLayout.isSetup(project, true)).toEqual({ isSetup: true, reasons: [] });
   });
 });
 
-describe("route-folders layer, other project types", () => {
+describe("nvp-layout layer, other project types", () => {
   it("does nothing for a library", async () => {
-    let project = await generate({ type: "library", layers: ["route-folders"] });
+    let project = await generate({ type: "library", layers: ["nvp-layout"] });
 
     try {
       expect(project.hasFile("app/custom-layout.ts")).toBe(false);
-      expect(await routeFolders.isSetup(project, true)).toEqual({
+      expect(await nvpLayout.isSetup(project, true)).toEqual({
         isSetup: false,
         reasons: ["only apps have routes"],
       });
