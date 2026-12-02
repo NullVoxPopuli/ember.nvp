@@ -24,6 +24,7 @@ describe("discoverLayers", () => {
         "qunit",
         "readme",
         "renovate",
+        "route-folders",
         "ssr",
         "typescript",
         "vitest",

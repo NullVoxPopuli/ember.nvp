@@ -5,9 +5,12 @@ import { getLatest } from "#utils/npm.js";
 import { applyFolderTo, readJSON } from "#utils/fs.js";
 import { removeConfiguredPlugin } from "#utils/babel.js";
 
-const LAYOUT = `## Project layout
+/**
+ * @param {boolean} routeFolders
+ */
+const layout = (routeFolders) => `## Project layout
 
-- \`app/app\` registers the modules in \`app/router\`, \`app/routes/\`, \`app/templates/\`, and \`app/services/\`.
+- \`app/app\` registers the modules in \`app/router\`, ${routeFolders ? "the route folders in \`app/routes/\`," : "\`app/routes/\`, \`app/templates/\`,"} and \`app/services/\`.
   Everything else (components, helpers, modifiers, utils) is imported where it is used.
 - Services from libraries are not registered automatically.
   Re-export each one in \`app/services/\`, for example \`app/services/page-title.js\`:
@@ -64,7 +67,7 @@ export default {
    */
   async agents(project) {
     let manifest = await packageJson.read(project.directory);
-    let sections = [LAYOUT];
+    let sections = [layout(await project.hasOrWantsLayer("route-folders"))];
 
     if (manifest.scripts?.preview === "vite preview") {
       sections.push(productionBuild(project.runPrefix));

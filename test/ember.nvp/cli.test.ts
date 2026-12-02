@@ -38,10 +38,10 @@ const BASIC_HELP_OUTPUT = `
           Bypass target confirmation step [choices: "yes", "no"]
 
           --layers <string> [--layers <string> ...]
-          Layers to apply to the project, in addition to the default layers [choices: "agents-md", "are-the-types-wrong", "css", "eslint-bundled", "expect-type", "git", "github-actions", "icons", "inspector-support", "prettier", "publint", "qunit", "readme", "renovate", "ssr", "typescript", "vitest"]
+          Layers to apply to the project, in addition to the default layers [choices: "agents-md", "are-the-types-wrong", "css", "eslint-bundled", "expect-type", "git", "github-actions", "icons", "inspector-support", "prettier", "publint", "qunit", "readme", "renovate", "route-folders", "ssr", "typescript", "vitest"]
 
           --skip-layers <string> [--skip-layers <string> ...]
-          Default layers to leave out [choices: "agents-md", "are-the-types-wrong", "css", "eslint-bundled", "expect-type", "git", "github-actions", "icons", "inspector-support", "prettier", "publint", "qunit", "readme", "renovate", "ssr", "typescript", "vitest"]
+          Default layers to leave out [choices: "agents-md", "are-the-types-wrong", "css", "eslint-bundled", "expect-type", "git", "github-actions", "icons", "inspector-support", "prettier", "publint", "qunit", "readme", "renovate", "route-folders", "ssr", "typescript", "vitest"]
 
           --packageManager <string>
           Package manager to configure for the project [choices: "npm", "pnpm"]

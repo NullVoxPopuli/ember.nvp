@@ -291,6 +291,24 @@ Choose one tool with `--icons.tool`:
   `import Check from "~icons/lucide/check"` gives an icon from an [Iconify](https://icones.js.org/) set.
   Add the set to the dev dependencies first, for example `@iconify-json/lucide`.
 
+### 📁 Route folders (optional, apps only)
+
+Each route is a folder in `app/routes/`, with the files of that route together:
+
+```
+app/routes/
+  application/
+    +template.gts
+  about/
+    +route.ts       the Route class
+    +template.gts   the template
+    +controller.ts  the Controller, only for query params
+    team-card.gts   a component that only this route uses
+```
+
+`app/custom-layout` maps the folders to the names that the resolver looks up.
+On an existing app, the layer moves the files from `app/templates/`, `app/routes/`, and `app/controllers/` into the folders.
+
 ### ⚡ Vitest (optional)
 
 Super experimental vitest setup using [ember-vitest](https://github.com/NullVoxPopuli/ember-vitest)
