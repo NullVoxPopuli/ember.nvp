@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-02)
+
+* ember.nvp 3.3.0 (minor)
+
+#### :rocket: Enhancement
+* `ember.nvp`
+  * [#254](https://github.com/NullVoxPopuli/ember.nvp/pull/254) Add an NVP Layout layer (app/routes/<name>/+route, +template, +controller) ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-11-28)
 
 * ember.nvp 3.2.0 (minor)
