@@ -19,6 +19,7 @@ describe("discoverLayers", () => {
         "github-actions",
         "icons",
         "inspector-support",
+        "nvp-layout",
         "prettier",
         "publint",
         "qunit",
