@@ -1,5 +1,21 @@
 # Changelog
 
+## Release (2026-12-06)
+
+* ember.nvp 3.3.1 (patch)
+* @nullvoxpopuli/ember-build-tooling-utils 2.1.1 (patch)
+* @nullvoxpopuli/ember-rolldown 3.0.3 (patch)
+* @nullvoxpopuli/ember-vite 2.3.1 (patch)
+
+#### :bug: Bug Fix
+* `ember.nvp`
+  * [#257](https://github.com/NullVoxPopuli/ember.nvp/pull/257) nvp-layout: fix the one-line modules object and a second CLI run ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+* `@nullvoxpopuli/ember-build-tooling-utils`, `@nullvoxpopuli/ember-vite`, `ember.nvp`
+  * [#256](https://github.com/NullVoxPopuli/ember.nvp/pull/256) Publish type declarations for ember-vite and build-tooling-utils ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-02)
 
 * ember.nvp 3.3.0 (minor)
