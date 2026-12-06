@@ -1,5 +1,5 @@
 import { describe, it, beforeAll, afterAll, expect } from "vitest";
-import { generate } from "#test-helpers";
+import { generate, reapply } from "#test-helpers";
 import { layers } from "#layers";
 import { execa } from "execa";
 import { glob, mkdir, rm, writeFile } from "node:fs/promises";
@@ -266,6 +266,79 @@ export default class AboutController extends Controller {}
       }
       "
     `);
+  });
+
+  it("is setup", async () => {
+    expect(await nvpLayout.isSetup(project, true)).toEqual({ isSetup: true, reasons: [] });
+  });
+});
+
+describe("nvp-layout layer, app with inspector-support", () => {
+  let project: Project;
+
+  beforeAll(async () => {
+    let inspected = await generate({ type: "app", layers: ["inspector-support"] });
+
+    project = new Project(inspected.directory, {
+      ...inspected.desires,
+      layers: [nvpLayout],
+    });
+
+    await nvpLayout.run(project, {});
+  });
+
+  afterAll(async () => {
+    if (project?.directory) {
+      await rm(project.directory, { recursive: true, force: true });
+    }
+  });
+
+  it("registers the route folders in the one-line modules object", async () => {
+    expect(await project.read("app/app.js")).toMatchInlineSnapshot(`
+      "/**
+       * Looking for services that come from addons?
+       *
+       * App-tree merging from libraries is not supported.
+       * See: https://github.com/embroider-build/embroider/issues/2659
+       *
+       * For services, look in to either of:
+       * - https://github.com/chancancode/ember-polaris-service-
+       * - https://ember-primitives.pages.dev/6-utils/createService.md
+       *   - https://ember-primitives.pages.dev/6-utils/createAsyncService.md
+       */
+      import Application from '@ember/application';
+      import setupInspector from "@embroider/legacy-inspector-support/ember-source-4.12";
+      import { customLayout } from './custom-layout.js';
+      export default class App extends Application {
+        modules = { ...import.meta.glob('./router.*', { eager: true }), ...customLayout(import.meta.glob('./routes/**/+{route,template,controller}.{js,gjs}', { eager: true })), ...import.meta.glob('./services/**/*', { eager: true }) };
+        inspector = setupInspector(this);
+      }"
+    `);
+  });
+
+  it("is setup", async () => {
+    expect(await nvpLayout.isSetup(project, true)).toEqual({ isSetup: true, reasons: [] });
+  });
+});
+
+describe("nvp-layout layer, CLI run again with another layer", () => {
+  let project: Project;
+
+  beforeAll(async () => {
+    project = await generate({ type: "app", layers: ["nvp-layout"] });
+
+    await reapply(project, ["nvp-layout", "prettier"]);
+  });
+
+  afterAll(async () => {
+    if (project?.directory) {
+      await rm(project.directory, { recursive: true, force: true });
+    }
+  });
+
+  it("does not add app/templates back", () => {
+    expect(project.hasFile("app/templates")).toBe(false);
+    expect(project.hasFile("app/routes/application/+template.gjs")).toBe(true);
   });
 
   it("is setup", async () => {

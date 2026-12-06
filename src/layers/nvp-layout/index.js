@@ -26,6 +26,14 @@ const CLASSIC = [
 const CLASSIC_GLOB =
   /^[ \t]*\.\.\.import\.meta\.glob\(\s*["']\.\/(?:routes|templates|controllers)\/\*\*\/\*["'][^\n]*\n/gm;
 
+/**
+ * The same glob inside a one-line object.
+ * The ember-estree printer of the inspector-support layer
+ * puts the whole `modules` object on one line.
+ */
+const INLINE_CLASSIC_GLOB =
+  /\.\.\.import\.meta\.glob\(\s*["']\.\/(?:routes|templates|controllers)\/\*\*\/\*["'][^)]*\)(?:,[ \t]*)?/g;
+
 const LAST_IMPORT = /^import [^;]+;$(?![\s\S]*^import [^;]+;$)/m;
 
 /**
@@ -52,6 +60,37 @@ function routesGlob(typescript, q) {
 }
 
 /**
+ * @param {boolean} typescript
+ * @param {string} q the quote character of the file
+ */
+function inlineRoutesGlob(typescript, q) {
+  let [js, gjs] = typescript ? ["ts", "gts"] : ["js", "gjs"];
+
+  return `...customLayout(import.meta.glob(${q}./routes/**/+{route,template,controller}.{${js},${gjs}}${q}, { eager: true })), `;
+}
+
+/**
+ * Puts the replacement at the first match, and removes the other matches.
+ *
+ * @param {string} code
+ * @param {RegExp} pattern
+ * @param {string} replacement
+ * @returns {string | undefined} undefined when nothing matches
+ */
+function replaceGlobs(code, pattern, replacement) {
+  let found = false;
+  let wired = code.replace(pattern, () => {
+    if (found) return "";
+
+    found = true;
+
+    return replacement;
+  });
+
+  return found ? wired : undefined;
+}
+
+/**
  * @param {string} code
  */
 function usesLayout(code) {
@@ -72,16 +111,11 @@ function wireApplication(code, typescript) {
    * The JavaScript base comes out of babel-remove-types with single quotes.
    */
   let q = /^import [^;]*'/m.test(code) ? "'" : '"';
-  let found = false;
-  let wired = code.replace(CLASSIC_GLOB, () => {
-    if (found) return "";
+  let wired =
+    replaceGlobs(code, CLASSIC_GLOB, routesGlob(typescript, q)) ??
+    replaceGlobs(code, INLINE_CLASSIC_GLOB, inlineRoutesGlob(typescript, q));
 
-    found = true;
-
-    return routesGlob(typescript, q);
-  });
-
-  if (!found) return code;
+  if (wired === undefined) return code;
 
   let importLine = `import { customLayout } from ${q}./custom-layout.${typescript ? "ts" : "js"}${q};`;
 

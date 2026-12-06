@@ -122,7 +122,16 @@ async function updateBabelConfig(project) {
 async function applyFiles(project) {
   let filePath = join(import.meta.dirname, "files");
 
-  await applyFolderTo(filePath, project);
+  /**
+   * An app on route folders keeps its templates in app/routes/<name>/.
+   * A second run must not add app/templates/ back.
+   */
+  let routeFolders =
+    project.hasFile("app/custom-layout.ts") || project.hasFile("app/custom-layout.js");
+
+  await applyFolderTo(filePath, project, {
+    exclude: routeFolders ? ["app/templates/**"] : [],
+  });
 }
 
 /**

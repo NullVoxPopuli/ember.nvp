@@ -56,11 +56,11 @@ function dotfileName(entry) {
  * We need that freedom because we intake ts and output js.
  *
  * @param {string} from
- * @param {{to: import('#utils/project.js').Project, process: (data: { entry: string, contents: string }) => string | Promise<void>}} options sub folder within the target project to copy the contents to
+ * @param {{to: import('#utils/project.js').Project, exclude?: string[], process: (data: { entry: string, contents: string }) => string | Promise<void>}} options sub folder within the target project to copy the contents to
  */
 export async function applyFolder(from, options) {
   for await (const entry of glob(EVERY_FILE, {
-    exclude: ["**/node_modules", "**/dist"],
+    exclude: ["**/node_modules", "**/dist"].concat(options.exclude ?? []),
     cwd: from,
   })) {
     let sourcePath = join(from, entry);
@@ -87,8 +87,9 @@ export async function applyFolder(from, options) {
 /**
  * @param {string} from
  * @param {import('#utils/project.js').Project} project
+ * @param {{ exclude?: string[] }} [options] globs, relative to `from`, to leave out
  */
-export async function applyFolderTo(from, project) {
+export async function applyFolderTo(from, project, options = {}) {
   /**
    * Files we wrote, to be import-rewritten in a second pass.
    *
@@ -105,6 +106,7 @@ export async function applyFolderTo(from, project) {
 
   await applyFolder(from, {
     to: project,
+    exclude: options.exclude,
     async process({ entry, contents }) {
       /**
        * TODO: handle conflicts if files already exists
