@@ -1,5 +1,5 @@
 import { describe, it, beforeAll, afterAll, expect } from "vitest";
-import { generate } from "#test-helpers";
+import { generate, reapply } from "#test-helpers";
 import { layers } from "#layers";
 import { execa } from "execa";
 import { glob, mkdir, rm, writeFile } from "node:fs/promises";
@@ -314,6 +314,31 @@ describe("nvp-layout layer, app with inspector-support", () => {
         inspector = setupInspector(this);
       }"
     `);
+  });
+
+  it("is setup", async () => {
+    expect(await nvpLayout.isSetup(project, true)).toEqual({ isSetup: true, reasons: [] });
+  });
+});
+
+describe("nvp-layout layer, CLI run again with another layer", () => {
+  let project: Project;
+
+  beforeAll(async () => {
+    project = await generate({ type: "app", layers: ["nvp-layout"] });
+
+    await reapply(project, ["nvp-layout", "prettier"]);
+  });
+
+  afterAll(async () => {
+    if (project?.directory) {
+      await rm(project.directory, { recursive: true, force: true });
+    }
+  });
+
+  it("does not add app/templates back", () => {
+    expect(project.hasFile("app/templates")).toBe(false);
+    expect(project.hasFile("app/routes/application/+template.gjs")).toBe(true);
   });
 
   it("is setup", async () => {
