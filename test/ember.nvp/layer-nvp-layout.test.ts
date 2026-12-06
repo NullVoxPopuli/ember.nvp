@@ -273,6 +273,54 @@ export default class AboutController extends Controller {}
   });
 });
 
+describe("nvp-layout layer, app with inspector-support", () => {
+  let project: Project;
+
+  beforeAll(async () => {
+    let inspected = await generate({ type: "app", layers: ["inspector-support"] });
+
+    project = new Project(inspected.directory, {
+      ...inspected.desires,
+      layers: [nvpLayout],
+    });
+
+    await nvpLayout.run(project, {});
+  });
+
+  afterAll(async () => {
+    if (project?.directory) {
+      await rm(project.directory, { recursive: true, force: true });
+    }
+  });
+
+  it("registers the route folders in the one-line modules object", async () => {
+    expect(await project.read("app/app.js")).toMatchInlineSnapshot(`
+      "/**
+       * Looking for services that come from addons?
+       *
+       * App-tree merging from libraries is not supported.
+       * See: https://github.com/embroider-build/embroider/issues/2659
+       *
+       * For services, look in to either of:
+       * - https://github.com/chancancode/ember-polaris-service-
+       * - https://ember-primitives.pages.dev/6-utils/createService.md
+       *   - https://ember-primitives.pages.dev/6-utils/createAsyncService.md
+       */
+      import Application from '@ember/application';
+      import setupInspector from "@embroider/legacy-inspector-support/ember-source-4.12";
+      import { customLayout } from './custom-layout.js';
+      export default class App extends Application {
+        modules = { ...import.meta.glob('./router.*', { eager: true }), ...customLayout(import.meta.glob('./routes/**/+{route,template,controller}.{js,gjs}', { eager: true })), ...import.meta.glob('./services/**/*', { eager: true }) };
+        inspector = setupInspector(this);
+      }"
+    `);
+  });
+
+  it("is setup", async () => {
+    expect(await nvpLayout.isSetup(project, true)).toEqual({ isSetup: true, reasons: [] });
+  });
+});
+
 describe("nvp-layout layer, other project types", () => {
   it("does nothing for a library", async () => {
     let project = await generate({ type: "library", layers: ["nvp-layout"] });
