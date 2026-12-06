@@ -3,7 +3,7 @@ import { ember as embroiderEmber, extensions, resolver, templateTag } from "@emb
 import type { PluginItem } from "@babel/core";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import type { ConfigEnv, ConfigPluginContext, ResolvedConfig, UserConfig } from "vite";
+import type { ConfigEnv, ConfigPluginContext, Plugin, ResolvedConfig, UserConfig } from "vite";
 
 import { maybeBabel } from "@nullvoxpopuli/ember-build-tooling-utils";
 
@@ -290,7 +290,7 @@ interface Config {
   };
 }
 
-export function ember(nvpConfig: Config = {}) {
+export function ember(nvpConfig: Config = {}): Plugin[] {
   const babel = babelOptions(nvpConfig);
   const filter = babelFilter(nvpConfig);
   const parallel = nvpConfig.babel?.parallel ?? babel.configFile !== false;
@@ -372,11 +372,16 @@ export function ember(nvpConfig: Config = {}) {
     resolver({ rolldown: true }),
     templateTag(),
     testHtml(),
+    /**
+     * maybeBabel returns a rolldown plugin.
+     * Vite can depend on another rolldown version,
+     * so the two Plugin types do not always match.
+     */
     maybeBabel({
       ...babel,
       parallel,
       filter,
-    }),
+    }) as Plugin,
   ];
 }
 
