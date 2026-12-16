@@ -24,7 +24,7 @@ const libraryDeps = {
   "@babel/plugin-transform-typescript": "^8.1.3",
   "@nullvoxpopuli/ember-vite": "workspace:*",
   "babel-plugin-ember-template-compilation": "^4.0.1",
-  vite: "^8.0.14",
+  vite: "^8.4.4",
 };
 
 const scripts = {

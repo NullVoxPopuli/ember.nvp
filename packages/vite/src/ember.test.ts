@@ -10,8 +10,8 @@ import { ember } from "./ember.ts";
 
 const ROLLDOWN = { meta: { rolldownVersion: "1.0.0" } } as ConfigPluginContext;
 
-async function configure(env: ConfigEnv, config: any = {}) {
-  const [plugin] = ember();
+async function configure(env: ConfigEnv, config: any = {}, options = {}) {
+  const [plugin] = ember(options);
 
   // @ts-expect-error the first entry is the config plugin
   await plugin.config.call(ROLLDOWN, config, env);
@@ -68,6 +68,20 @@ describe("ember", () => {
     });
   });
 
+  it("inlines small shared chunks in production builds", async () => {
+    const config = await configure({ command: "build", mode: "production" });
+
+    expect(config.build.rolldownOptions.output.codeSplitting.inlineChunks).toEqual({
+      maxSize: 10 * 1024,
+    });
+  });
+
+  it("does not inline chunks in SSR builds", async () => {
+    const config = await configure({ command: "build", mode: "production", isSsrBuild: true });
+
+    expect(config.build.rolldownOptions.output.codeSplitting.inlineChunks).toBeUndefined();
+  });
+
   it("gives @embroider/vite the plugin context, so that it configures rolldown", async () => {
     const config = await configure({ command: "build", mode: "production" });
 
@@ -104,6 +118,31 @@ describe("the project's own vite config", () => {
     expect(config.build.sourcemap).toBe(false);
     expect(config.build.rolldownOptions.output.codeSplitting).toBe(false);
     expect(config.build.minify).toBe(false);
+  });
+
+  it("keeps the code splitting defaults that the project does not set", async () => {
+    const groups = [{ name: "editor", test: /codemirror/ }];
+    const config = await configure(
+      { command: "build", mode: "production" },
+      {
+        build: { rolldownOptions: { output: { codeSplitting: { inlineChunks: { maxSize: 0 } } } } },
+      },
+      { production: { codeSplittingGroups: groups } },
+    );
+
+    expect(config.build.rolldownOptions.output.codeSplitting).toEqual({
+      groups,
+      inlineChunks: { maxSize: 0 },
+    });
+  });
+
+  it("turns code splitting off when the project sets it to false", async () => {
+    const config = await configure(
+      { command: "build", mode: "production" },
+      { build: { rolldownOptions: { output: { codeSplitting: false } } } },
+    );
+
+    expect(config.build.rolldownOptions.output.codeSplitting).toBe(false);
   });
 
   it("keeps the project's optimization settings", async () => {
