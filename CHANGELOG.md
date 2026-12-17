@@ -1,5 +1,17 @@
 # Changelog
 
+## Release (2026-12-17)
+
+* ember.nvp 3.4.0 (minor)
+* @nullvoxpopuli/ember-vite 2.4.0 (minor)
+
+#### :rocket: Enhancement
+* `ember.nvp`, `@nullvoxpopuli/ember-vite`
+  * [#260](https://github.com/NullVoxPopuli/ember.nvp/pull/260) ember-vite: inline small shared chunks in production builds ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-06)
 
 * ember.nvp 3.3.1 (patch)
