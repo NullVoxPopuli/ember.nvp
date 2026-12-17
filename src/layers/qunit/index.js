@@ -34,7 +34,7 @@ const libraryDeps = {
   "@embroider/macros": "^1.21.3",
   "@nullvoxpopuli/ember-vite": "workspace:*",
   "babel-plugin-ember-template-compilation": "^4.0.1",
-  vite: "^8.0.14",
+  vite: "^8.4.4",
 };
 const libraryTsDeps = {
   ...tsDeps,

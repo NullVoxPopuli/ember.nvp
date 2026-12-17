@@ -428,8 +428,26 @@ function keepProjectConfig(viteConfig: UserConfig, project: ReturnType<typeof pr
 
   const { output, optimization } = viteConfig.build!.rolldownOptions ?? {};
 
-  if (output && !Array.isArray(output)) Object.assign(output, project.output);
+  if (output && !Array.isArray(output)) {
+    const defaults = output.codeSplitting;
+
+    Object.assign(output, project.output);
+
+    /**
+     * A project that sets some `codeSplitting` keys keeps the defaults of the others.
+     *
+     * `codeSplitting: false` still turns code splitting off.
+     */
+    if (isObject(defaults) && isObject(project.output.codeSplitting)) {
+      output.codeSplitting = Object.assign({}, defaults, project.output.codeSplitting);
+    }
+  }
+
   if (optimization) Object.assign(optimization, project.optimization);
+}
+
+function isObject(value: unknown): value is object {
+  return typeof value === "object" && value !== null;
 }
 
 /**
@@ -454,7 +472,7 @@ function applyConfig(viteConfig: ResolvedConfig, env: ConfigEnv, nvpConfig: Conf
     return dev(viteConfig, nvpConfig);
   }
 
-  return prod(viteConfig, nvpConfig);
+  return prod(viteConfig, env, nvpConfig);
 }
 
 function dev(viteConfig: ResolvedConfig, nvpConfig: Config) {
@@ -525,7 +543,7 @@ function dev(viteConfig: ResolvedConfig, nvpConfig: Config) {
 
   return;
 }
-function prod(viteConfig: ResolvedConfig, nvpConfig: Config) {
+function prod(viteConfig: ResolvedConfig, env: ConfigEnv, nvpConfig: Config) {
   Object.assign(viteConfig.build, {
     minify: "oxc",
     sourcemap: true,
@@ -574,6 +592,14 @@ function prod(viteConfig: ResolvedConfig, nvpConfig: Config) {
        * rather than rely on automatic optimizations based on import/module usage.
        */
       groups: [...(nvpConfig?.production?.codeSplittingGroups ?? [])],
+      /**
+       * Copies each small shared chunk into the chunks that import it,
+       * so that the browser makes fewer requests.
+       *
+       * Not in SSR builds: the server does not download its chunks,
+       * and inlining there needs an explicit `preserveEntrySignatures`.
+       */
+      inlineChunks: env.isSsrBuild ? undefined : { maxSize: 10 * 1024 },
     },
   });
 }

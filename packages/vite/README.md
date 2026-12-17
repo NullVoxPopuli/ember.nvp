@@ -65,4 +65,34 @@ What this plugin sets in `build`, `build.rolldownOptions.output` and `build.roll
 are defaults: a setting there in your own vite config wins,
 for example `build.sourcemap: "hidden"` or `build.rolldownOptions.output.strictExecutionOrder: false`.
 
+### Code splitting
+
+Production builds copy each small shared chunk (under 10 KiB of source) into the chunks that import it.
+The browser then makes fewer requests.
+SSR builds do not do this.
+
+To change the code splitting rules, set `build.rolldownOptions.output.codeSplitting` in your vite config.
+Each key that you set replaces the default of that key, and the other defaults stay:
+
+```js
+export default defineConfig({
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          // keep each shared chunk as its own file
+          inlineChunks: { maxSize: 0 },
+        },
+      },
+    },
+  },
+  plugins: [ember()],
+});
+```
+
+- `groups` replaces the groups from `production.codeSplittingGroups`.
+- `codeSplitting: false` turns code splitting off.
+
+See the [rolldown `codeSplitting` docs](https://rolldown.rs/reference/OutputOptions.codeSplitting) for all keys.
+
 If the project depends on `ember-concurrency`, `ember-intl`, `ember-qunit-nice-errors`, `ember-scoped-css` or `unplugin-icons`, babel compiles their modules with no option.

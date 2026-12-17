@@ -46,7 +46,7 @@
     "babel-plugin-debug-macros": "^2.0.1",
     "babel-plugin-ember-template-compilation": "^4.0.1",
     "typescript": "^6.0.3",
-    "vite": "^8.3.5"
+    "vite": "^8.4.4"
   },
   "engines": {
     "node": ">= 24"
