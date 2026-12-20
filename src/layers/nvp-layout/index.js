@@ -272,7 +272,10 @@ Components, helpers, and other files that only one route uses go in the same fol
 - A route is a folder: \`app/routes/<name>/\`. A nested route is a nested folder: \`app/routes/<parent>/<child>/\`.
 - In that folder, \`+route\` is the Route class, \`+template\` is the template, and \`+controller\` is the Controller.
   Make each one only when the route needs it.
-- Files without a \`+\` in a route folder belong to that route alone. Shared components go in \`app/components/\`.
+- Files without a \`+\` in a route folder belong to that route alone. Import them with \`./\`.
+- Put a new component, helper, or modifier in the folder of the route that uses it, for example \`app/routes/about/team-card.gts\`.
+  Move it to \`app/components/\` only when a second route imports it.
+  If only one route uses a file in \`app/components/\`, move it into that route folder.
 - \`app/custom-layout\` maps the folders to the names that the resolver looks up. There is no \`app/templates/\` or \`app/controllers/\`.
 - Add each new route to \`Router.map\` in \`app/router\`.`;
   },
