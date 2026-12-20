@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-20)
+
+* ember.nvp 3.4.1 (patch)
+
+#### :bug: Bug Fix
+* `ember.nvp`
+  * [#262](https://github.com/NullVoxPopuli/ember.nvp/pull/262) Tell agents to put route-only components in the route folder ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
+#### Committers: 1
+- @NullVoxPopuli's reduced-access machine account for AI usage ([@NullVoxPopuli-ai-agent](https://github.com/NullVoxPopuli-ai-agent))
+
 ## Release (2026-12-17)
 
 * ember.nvp 3.4.0 (minor)
