@@ -1,7 +1,6 @@
 import { maybeBabel } from "@nullvoxpopuli/ember-build-tooling-utils";
 import transformTypeScript from "@babel/plugin-transform-typescript";
 import templateCompilation from "babel-plugin-ember-template-compilation";
-import decoratorTransforms from "decorator-transforms";
 import { loadPartialConfigSync } from "@babel/core";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -34,7 +33,7 @@ export interface BabelOptions {
    * - a string: use that config file.
    * - `false`: ignore config files entirely.
    *
-   * Without a config file, templates, decorators, and TypeScript are still handled
+   * Without a config file, templates and TypeScript are still handled
    * (see `defaultPlugins`).
    */
   configFile?: string | false;
@@ -145,13 +144,9 @@ function detectConfigFile(): string | undefined {
  *   so it compiles to the wire format with ember-source's own compiler,
  *   and needs no compiler at runtime.
  *
- * - decorator-transforms, with its runtime left as a bare specifier
- *   so the consuming app resolves it.
- *   (the library keeps `decorator-transforms` as a real dependency)
- *
- *   A bundle-mode build resolves it itself.
+ * Decorators stay as they are, for oxc to compile (see `emberDecorators`).
  */
-function defaultPlugins(templateTransforms?: Transform[], bundle = false): PluginItem[] {
+function defaultPlugins({ templateTransforms, bundle = false }: BabelOptions): PluginItem[] {
   return [
     [
       transformTypeScript,
@@ -165,43 +160,27 @@ function defaultPlugins(templateTransforms?: Transform[], bundle = false): Plugi
       templateCompilation,
       { targetFormat: bundle ? "wire" : "hbs", transforms: templateTransforms ?? [] },
     ],
-    [
-      decoratorTransforms,
-      {
-        // Emit `import ... from "decorator-transforms/runtime-esm"` as a bare specifier,
-        // so it stays external and the consuming app resolves it.
-        runtime: { import: "decorator-transforms/runtime-esm" },
-      },
-    ],
   ];
 }
 
 /**
- * We still need babel (not just oxc / rolldown's native transforms) for two reasons:
- *
- * - template compilation.
- *   `babel-plugin-ember-template-compilation` turns the content-tag output
- *   into `precompileTemplate` calls.
- *   oxc has no equivalent.
- *
- * - decorators.
- *   Ember uses the legacy / stage-1 decorator signature together with `decorator-transforms`,
- *   which rewrites decorated class fields (`@tracked x`) into getter / setters backed by a runtime.
- *   oxc's native "legacy decorators" emit tsc-style `__decorate` output,
- *   which does not match those semantics.
+ * We still need babel (not just oxc / rolldown's native transforms) for template compilation.
+ * `babel-plugin-ember-template-compilation` turns the content-tag output
+ * into `precompileTemplate` calls.
+ * oxc has no equivalent.
  *
  * But we don't want to send *every* file through babel
  * and give back the speed rolldown / oxc buys us.
  *
  * So we run babel via `maybeBabel`, which filters down to only the files that need it
- * (template-tag, decorators, template imports).
+ * (template-tag, template imports).
  * Everything else stays on the native transform.
  *
  * The library's own babel config is used when it exists.
  * Its `babel.publish.config.*` (root or `config/`) wins over its `babel.config.*`,
  * since this is a publish build.
  *
- * Without one, `defaultPlugins` covers templates, decorators, and TypeScript,
+ * Without one, `defaultPlugins` covers templates and TypeScript,
  * so no config file is required.
  *
  * Babel helpers are inlined, so the emitted output is self-contained.
@@ -234,8 +213,6 @@ export function emberBabel(options: BabelOptions = {}): Plugin {
     // No config file (or the caller opted out).
     // Don't let babel go looking for one: we provide the whole plugin list inline.
     configFile: false,
-    plugins: defaultPlugins(options.templateTransforms, options.bundle).concat(
-      options.plugins ?? [],
-    ),
+    plugins: defaultPlugins(options).concat(options.plugins ?? []),
   });
 }

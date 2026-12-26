@@ -50,7 +50,6 @@
     "@nullvoxpopuli/ember-build-tooling-utils": "workspace:*",
     "babel-plugin-ember-template-compilation": "^4.0.1",
     "content-tag": "^4.2.0",
-    "decorator-transforms": "^2.4.0",
     "get-tsconfig": "^4.14.3",
     "magic-string": "^1.4.2"
   },
@@ -58,7 +57,7 @@
     "node": ">= 24"
   },
   "peerDependencies": {
-    "tsdown": ">= 0.22.0",
+    "tsdown": ">= 0.23.12",
     "typescript": ">= 5.5"
   },
   "peerDependenciesMeta": {
@@ -71,9 +70,10 @@
   },
   "devDependencies": {
     "@jridgewell/trace-mapping": "^0.3.31",
-    "@tsdown/css": "^0.22.13",
-    "rolldown": "^1.2.0",
-    "tsdown": "^0.22.9",
-    "typescript": "^6.0.3"
+    "@tsdown/css": "^0.23.12",
+    "rolldown": "^1.6.0",
+    "tsdown": "^0.23.12",
+    "typescript": "^6.0.3",
+    "decorator-transforms": "^2.4.0"
   }
 }

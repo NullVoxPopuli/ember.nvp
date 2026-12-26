@@ -55,9 +55,8 @@ export default defineConfig({
 ```
 
 A babel config is optional. Without one, `ember()` compiles templates (to
-`precompileTemplate`), decorators (via
-[decorator-transforms](https://github.com/ef4/decorator-transforms)), and
-TypeScript. With one, your config runs instead. A `babel.publish.config.*` is
+`precompileTemplate`) and TypeScript. With one, your config runs instead. Oxc
+compiles decorators either way. A `babel.publish.config.*` is
 preferred over a `babel.config.*`. See
 [Publish vs. development babel config](#publish-vs-development-babel-config).
 
@@ -225,7 +224,7 @@ module graph. Without it, the bundled CSS is emitted but nothing loads it.
   `.gts` / `.gjs` to `.ts` / `.js` so rolldown understands them. It also
   rewrites `.gts` specifiers in emitted `.d.ts` files.
 - **`emberBabel()`** runs babel, but only on the
-  files that need it (template-tag, decorators, template imports). Everything
+  files that need it (template-tag, template imports). Everything
   else stays on rolldown's fast native (oxc) transform. It uses your
   `babel.publish.config.*` (root or `config/`) in preference to your
   `babel.config.*`.
@@ -250,6 +249,16 @@ Each option is documented on `BabelOptions`.
 template-compilation step. It can't be combined with a babel config file. A
 config lists `babel-plugin-ember-template-compilation` itself, so its
 transforms belong there.
+
+### Decorators
+
+Your source uses the standard (TC39) decorators, such as `@tracked accessor count = 0`.
+Oxc compiles them.
+
+- It needs rolldown 1.6 or newer (tsdown 0.23.12).
+- Consuming apps need ember-source 7.5 or newer.
+- Your own babel config, if any, must not list `decorator-transforms`.
+- `@service declare store: Store` becomes `@service accessor store!: Store`.
 
 ### Bundle mode
 
@@ -299,8 +308,7 @@ named for publishing first. With no explicit `configFile`, detection is:
 1. `babel.publish.config.{mjs,cjs,js,mts,cts,ts,json}` in the package root
 2. the same names in `config/`
 3. otherwise babel's own resolution (`babel.config.*`, honoring `rootMode`)
-4. otherwise no config file. Templates, decorators and TypeScript are still
-   handled by the built-in defaults.
+4. otherwise no config file. Templates and TypeScript are still handled by the built-in defaults.
 
 So a library that keeps both configs needs no `babel` option at all:
 

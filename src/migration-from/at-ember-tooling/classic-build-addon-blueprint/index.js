@@ -7,6 +7,7 @@ import { getLatest } from "#utils/npm.js";
 import { rewriteImportsToMatchFiles } from "#utils/rewrite-imports.js";
 import { installedDependencies, v1AddonsIn } from "../../addons.js";
 import { TOOLCHAIN } from "../../app.js";
+import { decoratorTodos } from "../../decorators.js";
 import {
   filesWithExtension,
   firstExisting,
@@ -192,6 +193,8 @@ export default {
       });
     }
 
+    report.todo.push(...decoratorTodos(root, ["addon", "addon-test-support", "tests"], manifest));
+
     let testem = changedTestemFlags(root, "testem.js", "library");
 
     if (testem) report.todo.push(testem);
@@ -212,7 +215,7 @@ export default {
         where: [emberTry],
         action:
           "Move the scenarios that you still need to .try.mjs for @embroider/try.\n" +
-          "The new test setup needs ember-source 7.2 or later.",
+          "The new test setup needs ember-source 7.5 or later.",
       });
     }
 
@@ -299,7 +302,7 @@ export default {
     await packageJson.removeDependencies(Array.from(TOOLCHAIN), root);
     await packageJson.removeDevDependencies(Array.from(TOOLCHAIN), root);
     await packageJson.addDependencies(
-      await getLatest({ "@embroider/addon-shim": "^1.10.3", "decorator-transforms": "^2.4.0" }),
+      await getLatest({ "@embroider/addon-shim": "^1.10.3" }),
       root,
     );
 

@@ -71,9 +71,9 @@ async function bundle(files: Record<string, string>, options?: BuildOptions): Pr
   const { chunks } = await generate(files, options);
   const code = chunks.map((chunk) => chunk.code).join("\n");
 
-  // rolldown's `//#region <path>` comments reference the random temp dir.
+  // rolldown's `// <path>` comments reference the random temp dir.
   // Collapse them to the bare filename so snapshots stay deterministic.
-  return code.replace(/(\/\/#region ).*\/([^/\n]+)$/gm, "$1$2");
+  return code.replace(/^(\/\/ ).*\/([^/\n]+)$/gm, "$1$2");
 }
 
 /**
@@ -145,7 +145,7 @@ describe("emberTransform (full plugin via rolldown)", () => {
     expect(code).toMatchInlineSnapshot(`
       "import { template } from "@ember/template-compiler";
       import Component from "@glimmer/component";
-      //#region foo.ts
+      // foo.ts
       var Foo = class extends Component {
       	static {
       		template(\`Hello\`, {
@@ -156,7 +156,6 @@ describe("emberTransform (full plugin via rolldown)", () => {
       		});
       	}
       };
-      //#endregion
       export { Foo };
       "
     `);
@@ -184,24 +183,21 @@ describe("emberTransform (full plugin via rolldown)", () => {
 
     expect(code).toMatchInlineSnapshot(`
       "import { template } from "@ember/template-compiler";
-      //#region foo.ts
+      // foo.ts
       var foo_default = template(\`Foo\`, { eval() {
       	return eval(arguments[0]);
       } });
-      //#endregion
-      //#region util.js
+      // util.js
       function greet() {
       	return "hi";
       }
       var util_default = template(\`{{greet}}\`, { eval() {
       	return eval(arguments[0]);
       } });
-      //#endregion
-      //#region plain.ts
+      // plain.ts
       function helper() {
       	return 1;
       }
-      //#endregion
       export { foo_default as Foo, greet, helper };
       "
     `);
@@ -227,12 +223,11 @@ describe("emberTransform (full plugin via rolldown)", () => {
 
     expect(code).toMatchInlineSnapshot(`
       "import { template } from "@ember/template-compiler";
-      //#region widget.ts
+      // widget.ts
       var widget_default = template(\`widget\`, { eval() {
       	return eval(arguments[0]);
       } });
-      //#endregion
-      //#region page.ts
+      // page.ts
       var Page = class {
       	Widget = widget_default;
       	static {
@@ -244,7 +239,6 @@ describe("emberTransform (full plugin via rolldown)", () => {
       		});
       	}
       };
-      //#endregion
       export { Page };
       "
     `);
@@ -326,7 +320,7 @@ describe("emberTransform (full plugin via rolldown)", () => {
     expect(code).toMatchInlineSnapshot(`
       "import { template } from "@ember/template-compiler";
       import Component from "@glimmer/component";
-      //#region foo.ts
+      // foo.ts
       var Foo = class extends Component {
       	static {
       		template(\`Entry\`, {
@@ -337,11 +331,9 @@ describe("emberTransform (full plugin via rolldown)", () => {
       		});
       	}
       };
-      //#endregion
       export { Foo as default };
 
-      import Foo from "./foo.js";
-      export { Foo };
+      export { default as Foo } from "./foo.js";
       "
     `);
   });

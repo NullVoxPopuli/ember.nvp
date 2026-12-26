@@ -1,6 +1,7 @@
 import { emberBabel, type BabelOptions } from "./src/babel.ts";
 import { emberBundle } from "./src/bundle.ts";
 import { emberConfig } from "./src/config.ts";
+import { emberDecorators } from "./src/decorators.ts";
 import { emberExternals } from "./src/externals.ts";
 import { emberIsolatedDeclarations } from "./src/isolated-declarations.ts";
 import { emberTransform } from "./src/transform.ts";
@@ -16,7 +17,7 @@ interface Config {
    *   for the consuming app to compile
    *
    * `true` builds an artifact that runs on any page, such as a custom element:
-   * - ember-source, `@glimmer/component`, `decorator-transforms`,
+   * - ember-source, `@glimmer/component`,
    *   and every other dependency are bundled in
    * - templates are compiled to the wire format with that same ember-source
    * - declarations bundle their type imports as well
@@ -66,11 +67,15 @@ interface Config {
  *   and maps `.gts` / `.gjs` to `.ts` / `.js` so rolldown can understand them.
  *
  * - `emberBabel()`
- *   runs babel (template compilation, decorators, type stripping).
+ *   runs babel (template compilation, type stripping).
  *   Only the files that need it go through babel (via `maybeBabel`).
  *   Everything else stays on the fast native transform.
  *   The library's own `babel.config.js` is used when it exists.
  *   No config file is required.
+ *
+ * - `emberDecorators()`
+ *   has oxc compile the standard decorators.
+ *   They need ember-source 7.5 in the consuming app.
  *
  * Usage in `tsdown.config.js`.
  * Import `defineConfig` from `tsdown` (or from `rolldown` for a `rolldown.config.js`)
@@ -95,5 +100,6 @@ export function ember(config: Config = {}): RolldownPluginLike[] {
     bundle ? emberBundle() : emberExternals(),
     emberTransform(),
     emberBabel({ ...config.babel, bundle }),
+    emberDecorators(),
   ];
 }

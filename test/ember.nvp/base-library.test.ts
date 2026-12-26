@@ -86,7 +86,7 @@ describe("base: minimal-library", () => {
       `);
     });
 
-    it("removes the TS plugin from an existing project's babel config", async () => {
+    it("removes the TS and decorator plugins from an existing project's babel config", async () => {
       // The base doesn't emit a babel.config.js, but generation can run
       // over an existing project that has one
       let directory = await mktemp("existing-lib");
@@ -110,7 +110,7 @@ describe("base: minimal-library", () => {
       let babelConfig = await readFile(join(existing.directory, "babel.config.js"), "utf-8");
 
       expect(babelConfig).not.toContain("@babel/plugin-transform-typescript");
-      expect(babelConfig).toContain("module:decorator-transforms");
+      expect(babelConfig).not.toContain("module:decorator-transforms");
     });
 
     it("builds (with example source written in)", async () => {

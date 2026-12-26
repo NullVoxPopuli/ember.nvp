@@ -55,6 +55,26 @@ export async function removeConfiguredPlugin(project, pluginName, configPath = "
   });
 }
 
+const DECORATOR_PLUGINS = [
+  "module:decorator-transforms",
+  "decorator-transforms",
+  "@babel/plugin-proposal-decorators",
+];
+
+/**
+ * Oxc compiles decorators, and a build stops when babel compiles them too.
+ *
+ * @param {import('./project.js').Project} project
+ * @param {string} [configPath] which babel config to modify
+ */
+export async function removeDecoratorPlugins(project, configPath = "babel.config.js") {
+  if (!project.hasFile(configPath) || !/\.[cm]?js$/.test(configPath)) return;
+
+  for (let plugin of DECORATOR_PLUGINS) {
+    await removeConfiguredPlugin(project, plugin, configPath);
+  }
+}
+
 /**
  * @param {import('./project.js').Project} project
  * @param {string} plugin

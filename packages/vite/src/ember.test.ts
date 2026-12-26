@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { ember } from "./ember.ts";
 
-const ROLLDOWN = { meta: { rolldownVersion: "1.0.0" } } as ConfigPluginContext;
+const ROLLDOWN = { meta: { rolldownVersion: "1.6.0" } } as ConfigPluginContext;
 
 async function configure(env: ConfigEnv, config: any = {}, options = {}) {
   const [plugin] = ember(options);

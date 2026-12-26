@@ -18,7 +18,6 @@ A babel plugin that runs **only** on the files that need babel:
 - template-tag files (`.gts`/`.gjs`)
 - files importing template/macro modules (`@ember/template-compiler`,
   `@embroider/macros`, …)
-- local (non-`node_modules`) code using decorators
 
 Everything else uses the bundler's native (oxc) transform, which keeps the
 build fast.

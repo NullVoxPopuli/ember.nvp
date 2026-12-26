@@ -3,6 +3,7 @@
   "include": ["src"],
   "compilerOptions": {
     "rootDir": "./src",
+    "experimentalDecorators": false,
     "lib": ["esnext", "dom", "dom.iterable"],
     "isolatedDeclarations": true,
     "types": ["ember-source/types", "@glint/ember-tsc/types"]

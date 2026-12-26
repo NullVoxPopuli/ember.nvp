@@ -5,8 +5,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { ConfigEnv, ConfigPluginContext, Plugin, ResolvedConfig, UserConfig } from "vite";
 
-import { maybeBabel } from "@nullvoxpopuli/ember-build-tooling-utils";
+import { assertStandardDecorators, maybeBabel } from "@nullvoxpopuli/ember-build-tooling-utils";
 
+import { standardDecorators } from "./standard-decorators.ts";
 import { testHtml } from "./test-html.ts";
 
 const EMBER_CONFIG = "vite-plugin-ember-config";
@@ -54,9 +55,8 @@ function absolutePath(relativePath: string) {
  *   (vite serves and bundles for the project's own ember-source,
  *    so the final compile happens here)
  * - build macros, evaluated at build time
- * - decorator-transforms, with its runtime left as a bare specifier
- *   so it resolves from the project
- *   (the project depends on `decorator-transforms`)
+ *
+ * Decorators stay as they are, for oxc to compile (see `standardDecorators`).
  *
  * The plugins are named, not imported.
  * babel resolves them from the project, which carries them as its own dependencies.
@@ -85,7 +85,6 @@ function defaultBabelPlugins(mode: string): PluginItem[] {
       },
     ],
     ["babel-plugin-ember-template-compilation", { transforms: [...macros.templateMacros] }],
-    ["module:decorator-transforms", { runtime: { import: "decorator-transforms/runtime-esm" } }],
     ...macros.babelMacros,
   ];
 }
@@ -122,7 +121,7 @@ function isLibrary(): boolean {
  * The project's babel config wins when it exists.
  * `babel.configFile` selects which one (e.g. a test-only `config/test/babel.config.js`).
  *
- * Without one (libraries), `defaultBabelPlugins` covers TypeScript, templates, macros, and decorators,
+ * Without one (libraries), `defaultBabelPlugins` covers TypeScript, templates, and macros,
  * so no config file is required.
  * Babel helpers are inlined in that case:
  * projects without a babel config don't carry `@babel/runtime`.
@@ -314,6 +313,8 @@ export function ember(nvpConfig: Config = {}): Plugin[] {
          */
         const project = projectConfig(viteConfig);
 
+        assertStandardDecorators(this.meta.rolldownVersion);
+
         /**
          * The hook reads the rolldown version from the plugin context,
          * and takes its esbuild path without it.
@@ -334,12 +335,7 @@ export function ember(nvpConfig: Config = {}): Plugin[] {
         viteConfig.build ||= {};
         viteConfig.optimizeDeps ||= {};
 
-        viteConfig.oxc = {
-          // babel handles legacy decorators
-          // decorator: {
-          //   legacy: true,
-          // },
-        };
+        viteConfig.oxc = {};
         // config.experimental.bundledDev = true;
         viteConfig.experimental.nativeMagicString = true;
         delete viteConfig.esbuild;
@@ -382,6 +378,7 @@ export function ember(nvpConfig: Config = {}): Plugin[] {
       parallel,
       filter,
     }) as Plugin,
+    standardDecorators(),
   ];
 }
 

@@ -46,7 +46,6 @@ const publishBabelConfig = `export default {
   plugins: [
     ["@babel/plugin-transform-typescript", { allExtensions: true, allowDeclareFields: true }],
     ["babel-plugin-ember-template-compilation", { targetFormat: "hbs" }],
-    ["module:decorator-transforms", { runtime: { import: "decorator-transforms/runtime-esm" } }],
   ],
 };
 `;

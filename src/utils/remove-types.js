@@ -1,5 +1,5 @@
 import { Preprocessor } from "content-tag";
-import { removeTypes as babelRemoveTypes } from "babel-remove-types";
+import { removeTypes as removeTypesWithoutAccessors } from "babel-remove-types";
 import { substringBytes } from "./buffer.js";
 
 /**
@@ -23,6 +23,26 @@ export async function removeTypes(extension, code) {
   }
 
   return code;
+}
+
+/**
+ * An `accessor` field, after its decorators and modifiers:
+ * `@tracked accessor count: number = 0`
+ */
+const ACCESSOR =
+  /^([ \t]*(?:@[\w.]+(?:\([^)\n]*\))?[ \t]+|(?:static|override|public|protected|private)[ \t]+)*)accessor[ \t]+(#?)(?=[\w$])/gm;
+
+/**
+ * babel-remove-types does not turn on babel's syntax for `accessor`,
+ * so each accessor is a plain field while it runs.
+ *
+ * @param {string} code
+ * @returns {Promise<string>}
+ */
+async function babelRemoveTypes(code) {
+  let transformed = await removeTypesWithoutAccessors(code.replace(ACCESSOR, "$1$2__ACCESSOR__"));
+
+  return transformed.replace(/(#?)__ACCESSOR__/g, "accessor $1");
 }
 
 /**

@@ -65,6 +65,30 @@ What this plugin sets in `build`, `build.rolldownOptions.output` and `build.roll
 are defaults: a setting there in your own vite config wins,
 for example `build.sourcemap: "hidden"` or `build.rolldownOptions.output.strictExecutionOrder: false`.
 
+### Decorators
+
+Your own code uses the standard (TC39) decorators, and oxc compiles them.
+So a file with decorators and no template or macro does not go through babel.
+
+```ts
+class Counter {
+  @tracked accessor count = 0;
+}
+```
+
+`@tracked count = 0`, without `accessor`, also works.
+
+This needs:
+
+- vite 8.4.6 or newer
+- ember-source 7.5 or newer
+- no `decorator-transforms` in your babel config
+- `"experimentalDecorators": false` in your tsconfig, for correct types
+- decorators from other libraries to support the standard
+
+`@service declare store: Store` becomes `@service accessor store!: Store`,
+because standard decorators cannot decorate a `declare` field.
+
 ### Code splitting
 
 Production builds copy each small shared chunk (under 10 KiB of source) into the chunks that import it.

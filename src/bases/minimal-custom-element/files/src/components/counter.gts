@@ -11,7 +11,7 @@ export interface CounterSignature {
 }
 
 export default class Counter extends Component<CounterSignature> {
-  @tracked count = 0;
+  @tracked accessor count = 0;
 
   increment = (): void => {
     this.count += this.args.step;
