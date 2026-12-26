@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getLatest } from "#utils/npm.js";
 import { applyFolderTo, readJSON } from "#utils/fs.js";
-import { removeConfiguredPlugin } from "#utils/babel.js";
+import { removeConfiguredPlugin, removeDecoratorPlugins } from "#utils/babel.js";
 
 /**
  * Minimal Library Base
@@ -14,7 +14,7 @@ import { removeConfiguredPlugin } from "#utils/babel.js";
  * - built with tsdown + @nullvoxpopuli/ember-rolldown
  * - an empty src/ with an index entry
  * - No babel.config.js
- *   (ember() covers TS stripping, template compilation, and decorators)
+ *   (ember() covers TS stripping and template compilation, and oxc compiles decorators)
  * - No testing framework
  * - No linting or formatting
  *
@@ -202,6 +202,8 @@ async function upgradeDependencies(project) {
  * @param {import('#utils/project.js').Project} project
  */
 async function updateBabelConfig(project) {
+  await removeDecoratorPlugins(project);
+
   if (await project.hasOrWantsLayer("typescript")) return;
   if (!project.hasFile("babel.config.js")) return;
 

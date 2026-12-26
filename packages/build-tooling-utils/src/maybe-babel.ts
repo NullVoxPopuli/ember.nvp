@@ -1,6 +1,5 @@
 /**
  * Reasons we have to have babel
- * - decorators
  * - ember-concurrency
  * - scoped-css
  * - template compilation optimization
@@ -8,15 +7,16 @@
  * `maybeBabel` runs babel ONLY on the files that actually need it:
  * - template-tag files
  * - files importing template/macro modules
- * - local code using decorators
  *
  * Everything else skips babel, so the bundler's native (oxc) transform handles it.
+ * That includes decorators, in the files that babel compiles too:
+ * babel leaves them in its output, and oxc must compile them after it.
  * The whole point is to keep the fast path fast,
  * and not re-slow the build by sending every file through babel.
  *
  * This is shared between the vite (app) and rolldown/tsdown (library) meta-plugins.
  */
-import { and, code, id, include, interpreter, not, or } from "@rolldown/pluginutils";
+import { and, code, id, include, interpreter, or } from "@rolldown/pluginutils";
 import babel from "@rolldown/plugin-babel";
 import type { Plugin } from "rolldown";
 
@@ -46,17 +46,6 @@ const babelRequiredImports = [
   "@ember/debug",
   "@ember/application/deprecations",
 ];
-
-const decoratorRegex = /(?<![\w'"`])(?<!\*\s+)(?<!\/\/[^\n]*)(?<!\/\*[^\n]*)@\w+/;
-//                     └────┬─────┘└───┬───┘└──────┬──────┘└──────┬──────┘└┬─┘
-//                          │          │           │              │        │
-//                          │          │           │              │        └── the `@decorator`
-//                          │          │           │              └──────── not inside a single-line block comment (`/* @dec */`)
-//                          │          │           └─────────────────────── not on a `//` line comment
-//                          │          └─────────────────────────────────── not a JSDoc tag, even with multiple spaces (`*    @param`)
-//                          └────────────────────────────────────────────── not mid-identifier or inside a string
-
-const nodeModulesPattern = /\/node_modules\//;
 
 const extensionRegExp = new RegExp(
   `(${extensions
@@ -165,6 +154,28 @@ function rolldownBabelOptions(options: Options): RolldownBabelOptions {
     ...babelOptions,
   };
 
+  /**
+   * Not typed: an app type-checks this file with its own babel,
+   * and the types of babel 7 and 8 do not agree on these options.
+   */
+  const plugins: any[] = [
+    ...(result.parserOpts?.plugins ?? []),
+    ["decorators", { version: "2023-11" }],
+    "decoratorAutoAccessors",
+  ];
+
+  /**
+   * `@rolldown/plugin-babel` has an override for `.ts` files,
+   * and its parser plugins replace the ones of `parserOpts`.
+   * These overrides come after it.
+   */
+  const overrides: any[] = [
+    { parserOpts: { plugins } },
+    { test: /\.ts(?:$|\?)/, parserOpts: { plugins: ["typescript", ...plugins] } },
+  ];
+
+  result.overrides = [...(result.overrides ?? []), ...overrides];
+
   if (configFile) {
     result.extends = configFile;
 
@@ -231,12 +242,6 @@ export function maybeBabel(userOptions: Options = {}) {
             id(/\.gjs$/),
             // imports one of the modules above
             code(importsRegex),
-            // local app code using a decorator
-            // NOTE: maybeBabel requires that all libraries compile away their decorators
-            //
-            // TODO: what do we do when native decorators start shipping?
-            //     (ignore decorator transforming entirely?)
-            and(not(id(nodeModulesPattern)), code(decoratorRegex)),
             // user provided additional opt-ins to the regex here
             ...(filter?.include?.code?.map((x) => code(x)) ?? []),
           ),
@@ -283,7 +288,18 @@ export function maybeBabel(userOptions: Options = {}) {
       ) {
         if (!interpreter(maybeBabelFilter, source, moduleId, meta?.moduleType)) return;
 
-        return (await ready).transform.handler.call(this, source, moduleId, meta);
+        try {
+          return await (await ready).transform.handler.call(this, source, moduleId, meta);
+        } catch (error) {
+          if (!(error instanceof Error) || !error.message.includes("decorators-legacy"))
+            throw error;
+
+          throw new Error(
+            `The babel config of this project compiles decorators, but oxc does that now. ` +
+              `Remove decorator-transforms (or @babel/plugin-proposal-decorators) from it.`,
+            { cause: error },
+          );
+        }
       },
     },
 

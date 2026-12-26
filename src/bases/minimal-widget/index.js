@@ -4,7 +4,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getLatest } from "#utils/npm.js";
 import { applyFolderTo } from "#utils/fs.js";
-import { removeConfiguredPlugin } from "#utils/babel.js";
+import { removeConfiguredPlugin, removeDecoratorPlugins } from "#utils/babel.js";
 
 const TEMPLATE_GLOBAL_NAME = "MinimalWidget";
 
@@ -263,6 +263,8 @@ async function upgradeDependencies(project) {
  * @param {import('#utils/project.js').Project} project
  */
 async function updateBabelConfig(project) {
+  await removeDecoratorPlugins(project);
+
   if (await project.hasOrWantsLayer("typescript")) return;
   if (!project.hasFile("babel.config.js")) return;
 

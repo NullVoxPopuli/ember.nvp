@@ -437,13 +437,6 @@ export default defineConfig({
             transforms: [...macros.templateMacros, scopedCSS.template({})],
           },
         ], [
-          "module:decorator-transforms",
-          {
-            runtime: {
-              import: import.meta.resolve("decorator-transforms/runtime-esm"),
-            },
-          },
-        ], [
           "@babel/plugin-transform-runtime",
           {
             absoluteRuntime: import.meta.dirname,
@@ -1226,14 +1219,14 @@ module.exports = function (environment) {
     ]);
   });
 
-  it("stops at an ember-source older than 7.2", async () => {
+  it("stops at an ember-source older than 7.5", async () => {
     let dir = await fixture("app-blueprint");
 
     await packageJson.modify((json) => {
       json.devDependencies["ember-source"] = "~6.4.0";
     }, dir);
 
-    expect(await unsupported(dir, "app")).toEqual(["An ember-source older than 7.2"]);
+    expect(await unsupported(dir, "app")).toEqual(["An ember-source older than 7.5"]);
   });
 });
 

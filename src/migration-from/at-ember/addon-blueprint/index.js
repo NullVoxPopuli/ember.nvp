@@ -4,7 +4,9 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { readJSON } from "#utils/fs.js";
 import { installedDependencies, v1AddonsIn } from "../../addons.js";
+import { removeDecoratorPlugins } from "#utils/babel.js";
 import { beyondEmberRolldown, readBabelConfig } from "../../babel.js";
+import { decoratorTodos } from "../../decorators.js";
 import { filesWithExtension, firstExisting, listFiles, remove } from "../../files.js";
 import { changedTestemFlags, removeToolingOfWantedLayers } from "../../layers.js";
 import {
@@ -219,6 +221,8 @@ export default {
       });
     }
 
+    report.todo.push(...decoratorTodos(root, [rollup.srcDir, "tests", "demo-app"], manifest));
+
     let typescript = usesTypeScript(root, rollup.srcDir);
 
     if (typescript) {
@@ -284,8 +288,8 @@ export default {
         title: "ember-try scenarios",
         where: [".try.mjs"],
         action:
-          "Remove the scenarios that set ENABLE_COMPAT_BUILD or use ember-source below 7.2.\n" +
-          "The new test setup has no compat mode, and it needs the strict resolver of ember-source 7.2.",
+          "Remove the scenarios that set ENABLE_COMPAT_BUILD or use ember-source below 7.5.\n" +
+          "The new test setup has no compat mode, and its standard decorators need ember-source 7.5.",
       });
     }
 
@@ -311,6 +315,7 @@ export default {
       await remove(project, [babel.file]);
     } else if (babel) {
       await withoutColocationPlugin(project, babel.file);
+      await removeDecoratorPlugins(project, babel.file);
     }
 
     // the old test setup builds with @embroider/vite, which leaves with the migration
@@ -346,6 +351,8 @@ export default {
         : REPLACED_DEV_DEPENDENCIES,
       root,
     );
+    // oxc compiles decorators, and its output needs no runtime
+    await packageJson.removeDependencies(["decorator-transforms"], root);
     await packageJson.modify((json) => {
       // the old test setup's script, which the qunit layer replaces
       if (json.scripts?.test?.includes("testem")) delete json.scripts.test;

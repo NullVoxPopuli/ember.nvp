@@ -173,7 +173,7 @@ export async function buildWithTsdown(project, setup) {
 }
 
 /**
- * The qunit layer's test app boots with the strict resolver of ember-source 7.2.
+ * The tests use standard decorators, which ember-source supports from 7.5 on.
  *
  * A library's own ember-source is a devDependency, for its tests.
  * Moving it forward changes nothing for the apps that use the library.

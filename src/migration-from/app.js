@@ -8,6 +8,7 @@ import { removeTypes } from "#utils/remove-types.js";
 import { getLatest } from "#utils/npm.js";
 import { appModulesIn, configReaders, installedDependencies, v1AddonsIn } from "./addons.js";
 import { readBabelConfig } from "./babel.js";
+import { decoratorTodos } from "./decorators.js";
 import { readEnvironmentSettings } from "./environment.js";
 import { addImports, carry } from "./carry-over.js";
 import {
@@ -48,10 +49,10 @@ const BASE_MANIFEST = readJSON(join(BASE_FILES, "package.json"));
 const QUNIT_TEST_HELPER = join(import.meta.dirname, "../layers/qunit/files/tests/test-helper.ts");
 
 /**
- * The app base boots with the strict resolver (RFC 1132),
- * which ember-source has from 7.2 on.
+ * The build compiles decorators to the standard (TC39) ones,
+ * which ember-source supports from 7.5 on.
  */
-const MINIMUM_EMBER_SOURCE = "7.2.0";
+const MINIMUM_EMBER_SOURCE = "7.5.0";
 
 /**
  * The ember-cli and compat toolchain.
@@ -67,6 +68,7 @@ export const TOOLCHAIN = new Set([
   "@embroider/webpack",
   "@glimmer/tracking",
   "broccoli-asset-rev",
+  "decorator-transforms",
   "ember-auto-import",
   "ember-cli",
   "ember-cli-babel",
@@ -229,6 +231,8 @@ export async function checkApp(project) {
         "ember.nvp builds without ember-cli, so v1 addons do not load.",
     });
   }
+
+  report.todo.push(...decoratorTodos(root, ["app", "tests"]));
 
   let templates = filesWithExtension(root, ["app"], [".hbs"]);
 
@@ -724,11 +728,11 @@ function checkEmberSource(dependencies, report) {
   if (!version || semver.gte(version, MINIMUM_EMBER_SOURCE)) return;
 
   report.unsupported.push({
-    title: "An ember-source older than 7.2",
+    title: "An ember-source older than 7.5",
     where: [`ember-source@${version}`],
     action:
-      "Upgrade ember-source to 7.2 or later.\n" +
-      "ember.nvp apps boot with the strict resolver, which ember-source has from 7.2 on.",
+      "Upgrade ember-source to 7.5 or later.\n" +
+      "ember.nvp apps use standard decorators, which ember-source supports from 7.5 on.",
   });
 }
 

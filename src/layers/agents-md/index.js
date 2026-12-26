@@ -86,7 +86,8 @@ Code from older Ember versions does not work here.
 - The \`ember\` CLI is not installed, so \`ember generate\` and \`ember serve\` fail. Use the scripts above.
 - Write components in \`.gjs\` or \`.gts\` files, with \`<template>\`. Do not add \`.hbs\` files.
 - Import \`Component\` from \`@glimmer/component\`, not from \`@ember/component\`.
-- Use native classes, \`@tracked\`, and getters. Do not use \`EmberObject\`, \`computed\`, \`get\`, or \`set\`.
+- Use native classes, \`@tracked accessor\`, and getters. Do not use \`EmberObject\`, \`computed\`, \`get\`, or \`set\`.
+- Decorators are the standard (TC39) ones. Write \`@tracked accessor count = 0\`. Do not decorate a \`declare\` field.
 - Use \`{{on}}\` and \`{{fn}}\` in templates, not \`{{action}}\`.
 - Import \`trustHTML\` from \`@ember/template\` to mark a string as safe HTML. Do not use \`htmlSafe\`.`;
 

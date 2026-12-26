@@ -10,7 +10,7 @@ export interface WidgetSignature {
 }
 
 export default class Widget extends Component<WidgetSignature> {
-  @tracked count = 0;
+  @tracked accessor count = 0;
 
   increment = (): void => {
     this.count += this.args.step;

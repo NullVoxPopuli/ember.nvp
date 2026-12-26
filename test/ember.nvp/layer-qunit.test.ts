@@ -269,14 +269,6 @@ describe("layer: qunit", () => {
                 transforms: [...macros.templateMacros],
               },
             ],
-            [
-              "module:decorator-transforms",
-              {
-                runtime: {
-                  import: import.meta.resolve("decorator-transforms/runtime-esm"),
-                },
-              },
-            ],
             ...macros.babelMacros,
           ],
 
@@ -340,6 +332,7 @@ describe("layer: qunit", () => {
           "extends": "@ember/library-tsconfig",
           "include": ["src", "tests"],
           "compilerOptions": {
+            "experimentalDecorators": false,
             "lib": ["esnext", "dom", "dom.iterable"],
             "types": ["ember-source/types", "@glint/ember-tsc/types", "vite/client"],
           },
@@ -469,13 +462,6 @@ describe("layer: qunit", () => {
             "babel-plugin-ember-template-compilation",
             {
               transforms: [...macros.templateMacros],
-            },
-          ], [
-            "module:decorator-transforms",
-            {
-              runtime: {
-                import: import.meta.resolve("decorator-transforms/runtime-esm"),
-              },
             },
           ], ...macros.babelMacros],
 

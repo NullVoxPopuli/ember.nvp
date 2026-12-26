@@ -185,8 +185,8 @@ describe("declarations (full ember() via tsdown)", () => {
         "index.d.ts",
         "index.js",
         "index.js.map",
-        "popup-CjMmUEVb.d.ts",
-        "popup-CjMmUEVb.d.ts.map",
+        "popup-5a9e35de.d.ts",
+        "popup-5a9e35de.d.ts.map",
         "service.d.ts",
         "service.d.ts.map",
         "service.js",
@@ -196,12 +196,11 @@ describe("declarations (full ember() via tsdown)", () => {
 
     expect(printed(dist)).toMatchInlineSnapshot(`
       "//=== index.d.ts
-      import { t as Popup } from "./popup-CjMmUEVb.js";
+      import { Popup } from "./popup-5a9e35de.js";
       export { Popup };
-      //=== popup-CjMmUEVb.d.ts
+      //=== popup-5a9e35de.d.ts
       import Component from "@glimmer/component";
-      //#region src/popup.d.ts
-      interface PopupBlock {
+      export interface PopupBlock {
         open: () => void;
       }
       interface PopupSignature {
@@ -211,17 +210,13 @@ describe("declarations (full ember() via tsdown)", () => {
         };
       }
       declare class Popup extends Component<PopupSignature> {}
-      //#endregion
-      export { PopupBlock as n, Popup as t };
-      //# sourceMappingURL=popup-CjMmUEVb.d.ts.map
+      export { Popup };
+      //# sourceMappingURL=popup-5a9e35de.d.ts.map
       //=== service.d.ts
-      import { n as PopupBlock } from "./popup-CjMmUEVb.js";
-      //#region src/service.d.ts
-      declare class TooltipService {
+      import { PopupBlock } from "./popup-5a9e35de.js";
+      export declare class TooltipService {
         registerPopup(context: PopupBlock): void;
       }
-      //#endregion
-      export { TooltipService };
       //# sourceMappingURL=service.d.ts.map"
     `);
   });
@@ -271,17 +266,13 @@ describe("declarations (full ember() via tsdown)", () => {
     expect(printed(dist)).toMatchInlineSnapshot(`
       "//=== service.d.ts
       import "@glimmer/component";
-      //#region src/components/popup.d.ts
       interface PopupBlock {
         open: () => void;
       }
-      //#endregion
-      //#region src/service.d.ts
-      declare class TooltipService {
+      export declare class TooltipService {
         registerPopup(context: PopupBlock): void;
       }
-      //#endregion
-      export { TooltipService };
+      export {};
       //# sourceMappingURL=service.d.ts.map"
     `);
   });
@@ -333,9 +324,7 @@ describe("declarations (full ember() via tsdown)", () => {
     expect(printed(dist)).toMatchInlineSnapshot(`
       "//=== index.d.ts
       import Component from "@glimmer/component";
-      //#region src/components/select/option-list.d.ts
       declare class OptionList extends Component {}
-      //#endregion
       export { OptionList };
       //# sourceMappingURL=index.d.ts.map"
     `);
@@ -445,8 +434,8 @@ describe("declarations (full ember() via tsdown)", () => {
         "index.d.ts",
         "index.js",
         "index.js.map",
-        "popup-CytznrQX.d.ts",
-        "popup-CytznrQX.d.ts.map",
+        "popup-5a9e35de.d.ts",
+        "popup-5a9e35de.d.ts.map",
         "service.d.ts",
         "service.d.ts.map",
         "service.js",
@@ -457,24 +446,19 @@ describe("declarations (full ember() via tsdown)", () => {
 
     expect(printed(dist)).toMatchInlineSnapshot(`
       "//=== index.d.ts
-      import { t as Popup } from "./popup-CytznrQX.js";
+      import { Popup } from "./popup-5a9e35de.js";
       export { Popup };
-      //=== popup-CytznrQX.d.ts
+      //=== popup-5a9e35de.d.ts
       import Component from "@glimmer/component";
-      //#region src/popup.d.ts
-      interface PopupBlock {
+      export interface PopupBlock {
         open: () => void;
       }
       declare class Popup extends Component {}
-      //#endregion
-      export { PopupBlock as n, Popup as t };
-      //# sourceMappingURL=popup-CytznrQX.d.ts.map
+      export { Popup };
+      //# sourceMappingURL=popup-5a9e35de.d.ts.map
       //=== service.d.ts
-      import { n as PopupBlock } from "./popup-CytznrQX.js";
-      //#region src/service.d.ts
-      declare function register(context: PopupBlock): void;
-      //#endregion
-      export { register };
+      import { PopupBlock } from "./popup-5a9e35de.js";
+      export declare function register(context: PopupBlock): void;
       //# sourceMappingURL=service.d.ts.map
       //=== style.css
       .popup {

@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getLatest } from "#utils/npm.js";
 import { applyFolderTo, readJSON } from "#utils/fs.js";
-import { removeConfiguredPlugin } from "#utils/babel.js";
+import { removeConfiguredPlugin, removeDecoratorPlugins } from "#utils/babel.js";
 
 /**
  * Minimal Extension Base
@@ -78,6 +78,8 @@ export default {
  * @param {import('#utils/project.js').Project} project
  */
 async function updateBabelConfig(project) {
+  await removeDecoratorPlugins(project);
+
   if (await project.hasOrWantsLayer("typescript")) return;
 
   await removeConfiguredPlugin(project, "@babel/plugin-transform-typescript");

@@ -3,6 +3,7 @@
   "exclude": ["dist", "node_modules"],
   "compilerOptions": {
     "allowJs": true,
+    "experimentalDecorators": false,
     "lib": ["esnext", "dom", "dom.iterable"],
     "types": [
       "ember-source/types",
