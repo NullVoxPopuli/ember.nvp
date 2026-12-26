@@ -142,4 +142,56 @@ describe("emberBabel", () => {
       expect(code).toContain(`"MARKER"`);
     });
   });
+
+  describe("which files babel runs on", () => {
+    /**
+     * Imports `source` from the `.gts` entry,
+     * and returns true when babel ran on it.
+     *
+     * In `node_modules`, because outside of it babel also gets the files
+     * where an `@` looks like a decorator.
+     */
+    async function babelRunsOn(source: string, options?: BabelOptions) {
+      const code = await bundleWithBabel(
+        {
+          "babel.config.mjs": markerConfig("babel ran"),
+          "index.gts": `export * from './node_modules/a-library/file.js';\nexport default <template>hi</template>;`,
+          "node_modules/a-library/file.js": `${source}\nexport const marker = 'MARKER';`,
+          "node_modules/a-library/@ember/debug/index.js": `export const assert = 1;`,
+        },
+        options,
+      );
+
+      return code.includes(`"babel ran"`);
+    }
+
+    it.each([
+      `import { assert } from '@ember/debug';\nassert();`,
+      `import{assert}from"@ember/debug";assert();`,
+      `import {\n  assert,\n} from "@ember/debug";\nassert();`,
+      `import '@embroider/macros';`,
+      `export { assert } from '@ember/debug';`,
+      `import { hbs } from 'ember-cli-htmlbars/inner';\nhbs();`,
+    ])("runs on %j", async (source) => {
+      expect(await babelRunsOn(source)).toBe(true);
+    });
+
+    it.each([
+      `// see @ember/debug`,
+      `import { assert } from './@ember/debug/index.js';\nassert();`,
+      `export const name = '@embroider/macros';`,
+      `import { x } from '@ember/debug-tools';\nx();`,
+    ])("does not run on %j", async (source) => {
+      expect(await babelRunsOn(source)).toBe(false);
+    });
+
+    it("runs on files that import from filter.include.imports", async () => {
+      const options = { filter: { include: { imports: ["ember-concurrency"], code: [] } } };
+
+      expect(await babelRunsOn(`import { task } from 'ember-concurrency';\ntask();`, options)).toBe(
+        true,
+      );
+      expect(await babelRunsOn(`export const name = 'ember-concurrency';`, options)).toBe(false);
+    });
+  });
 });
