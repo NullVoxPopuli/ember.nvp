@@ -186,6 +186,20 @@ function rolldownBabelOptions(options: Options): RolldownBabelOptions {
   return result;
 }
 
+/**
+ * Matches code that statically imports or re-exports from one of the modules,
+ * or from a path inside one.
+ *
+ * Only the name of a module is not enough:
+ * the shared chunks of ember-source import `../@ember/debug/index.js`,
+ * and tools for ember have the names of these modules in strings.
+ */
+function importsOf(modules: string[]) {
+  const names = modules.map(RegExp.escape).join("|");
+
+  return new RegExp(`\\b(?:from|import)\\s*["'](?:${names})(?:/[^"']*)?["']`);
+}
+
 export function maybeBabel(userOptions: Options = {}) {
   const { filter } = userOptions;
 
@@ -209,12 +223,7 @@ export function maybeBabel(userOptions: Options = {}) {
     return inner;
   }
 
-  const importsRegex = new RegExp(
-    babelRequiredImports
-      .concat(filter?.include?.imports ?? [])
-      .map(RegExp.escape)
-      .join("|"),
-  );
+  const importsRegex = importsOf([...babelRequiredImports, ...(filter?.include?.imports ?? [])]);
 
   const ids = filter?.include?.ids ?? [];
 
